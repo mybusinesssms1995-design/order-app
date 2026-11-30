@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Loading...</title>
+  <title>AK Enterprises</title>
   <link rel="manifest" href="./manifest.json" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -12,29 +12,49 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #f1f5f9;
+      background: #0f172a;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .frame-loader {
+      position: fixed;
+      inset: 0;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 20;
+      font-size: 14px;
+      font-weight: 700;
     }
     .app-frame {
       width: 100%;
       height: 100%;
       border: none;
       display: block;
+      background: #f1f5f9;
     }
   </style>
 </head>
 <body>
+  <div id="frameLoader" class="frame-loader">
+    <div>AK Enterprises</div>
+    <div style="font-size:12px; color:#94a3b8; font-weight:500;">Opening store...</div>
+  </div>
+
   <iframe
     id="catalogFrame"
     class="app-frame"
     src="https://script.google.com/macros/s/AKfycbxkyM0i4bjOTkI92e1frWtF-mr2DH_Af8YVZiBl4ENI0IJhAlEk3xdnAGag7P-vMi09/exec?page=order"
     allow="clipboard-read; clipboard-write"
+    onload="document.getElementById('frameLoader').style.display='none';"
   ></iframe>
 
   <script>
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxkyM0i4bjOTkI92e1frWtF-mr2DH_Af8YVZiBl4ENI0IJhAlEk3xdnAGag7P-vMi09/exec";
 
-    // 1. Direct fetch from 15 Settings (T2) on load
     fetch(GAS_WEBAPP_URL + "?action=businessTitle")
       .then(r => r.json())
       .then(data => {
@@ -44,7 +64,6 @@
       })
       .catch(() => {});
 
-    // 2. Live sync from OrderCatalogUI iframe whenever refreshed
     window.addEventListener('message', function(event) {
       const data = event && event.data;
       if (data && data.type === 'SET_BUSINESS_TITLE' && typeof data.title === 'string' && data.title.trim()) {
